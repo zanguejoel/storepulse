@@ -1,0 +1,45 @@
+[project]
+name = "storepulse"
+version = "0.1.0"
+description = "Sync Shopify, Recharge and Klaviyo into one warehouse, report on it, and check the numbers agree."
+readme = "README.md"
+authors = [
+    { name = "Joel", email = "zanguejoel@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb>=1.5.5",
+    "httpx>=0.28.1",
+    "jinja2>=3.1.6",
+    "python-dotenv>=1.2.3",
+    "pytz>=2026.3.post1",
+    "typer>=0.27.2",
+]
+
+[project.scripts]
+storepulse = "storepulse:main"
+
+[project.optional-dependencies]
+sheets = [
+    "gspread>=6.2.1",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+    "ruff>=0.16.7",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]

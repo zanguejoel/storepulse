@@ -1,0 +1,23 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+dist/
+
+# Data and outputs (never commit store data)
+*.duckdb
+*.duckdb.wal
+out/
+demo-output/
+webhook-events/
+
+# Secrets
+.env
+service-account*.json
+apps-script/.clasp.json
+
+# Node / OS
+node_modules/
+.DS_Store

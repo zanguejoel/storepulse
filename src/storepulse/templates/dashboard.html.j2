@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StorePulse · {{ snapshot.day.strftime('%b %d, %Y') }}</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --ink: #111827; --muted: #6b7280; --line: #e5e7eb;
+    --brand: #0f766e; --brand-soft: #ccfbf1; --accent: #f59e0b;
+    --high: #b91c1c; --high-bg: #fee2e2; --medium: #b45309; --medium-bg: #fef3c7;
+    --low: #1d4ed8; --low-bg: #dbeafe; --info: #4b5563; --info-bg: #f3f4f6; --good: #047857;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { background: #0b1f1d; color: #fff; padding: 28px 40px; }
+  header .wrap { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: -.01em; }
+  header p { margin: 4px 0 0; color: #99f6e4; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; background: rgba(255,255,255,.12); font-size: 12px; }
+  .wrap { max-width: 1320px; margin: 0 auto; }
+  main { padding: 28px 40px 60px; }
+  .grid { display: grid; gap: 16px; }
+  .kpis { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 1000px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  .two { grid-template-columns: 3fr 2fr; }
+  .half { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 1000px) { .two, .half { grid-template-columns: 1fr; } main, header { padding-left: 20px; padding-right: 20px; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  .card h2 { margin: 0 0 4px; font-size: 15px; }
+  .card .sub { margin: 0 0 16px; color: var(--muted); font-size: 12.5px; }
+  section { margin-top: 16px; }
+  .kpi .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .kpi .value { font-size: 26px; font-weight: 650; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .kpi .delta { font-size: 12.5px; margin-top: 2px; color: var(--muted); }
+  .up { color: var(--good); font-weight: 600; } .down { color: var(--high); font-weight: 600; }
+  .kpi.alert { border-color: #fca5a5; background: #fff7f7; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  td { padding: 9px 10px; border-bottom: 1px solid #f1f2f4; vertical-align: top; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; text-transform: capitalize; }
+  .pill.high { color: var(--high); background: var(--high-bg); } .pill.medium { color: var(--medium); background: var(--medium-bg); }
+  .pill.low { color: var(--low); background: var(--low-bg); } .pill.info { color: var(--info); background: var(--info-bg); }
+  .count-zero { color: var(--good); font-weight: 600; }
+  details { margin-top: 6px; } summary { cursor: pointer; color: var(--brand); font-size: 12.5px; }
+  details ul { margin: 6px 0 0; padding-left: 18px; color: #374151; font-size: 12.5px; }
+  .meaning { color: #4b5563; font-size: 12.5px; margin-top: 2px; max-width: 70ch; }
+  .heat td { text-align: center; font-size: 12px; padding: 7px 4px; font-variant-numeric: tabular-nums; }
+  .heat td:first-child { text-align: left; white-space: nowrap; }
+  .gap-bad { color: var(--high); font-weight: 600; } .gap-ok { color: var(--muted); }
+  footer { color: var(--muted); font-size: 12px; margin-top: 28px; }
+  canvas { max-height: 280px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>StorePulse</h1>
+      <p>Sales, subscriptions and data health · through {{ snapshot.day.strftime('%A, %B %d, %Y') }} ({{ snapshot.timezone }})</p>
+    </div>
+    {% if snapshot.demo %}<span class="badge">Demo data: generated, not a real store</span>{% endif %}
+  </div>
+</header>
+
+<main class="wrap">
+  {% set m = metrics %}
+  {% macro kpi(key, alert=false) -%}
+    {% set x = m[key] %}
+    <div class="card kpi {{ 'alert' if alert else '' }}">
+      <div class="label">{{ x.label }}</div>
+      <div class="value">{{ x.value | fmt(x.format) }}</div>
+      <div class="delta">
+        {% if x.change_pct is not none %}
+          <span class="{{ 'up' if x.change_pct >= 0 else 'down' }}">{{ '▲' if x.change_pct >= 0 else '▼' }} {{ '%.1f' | format(x.change_pct | abs) }}%</span> vs previous period
+        {% elif x.previous is not none and x.previous != '' %}
+          previously {{ x.previous | fmt(x.format) }}
+        {% else %}&nbsp;{% endif %}
+      </div>
+    </div>
+  {%- endmacro %}
+
+  <div class="grid kpis">
+    {{ kpi('net_sales_30d') }}
+    {{ kpi('orders_30d') }}
+    {{ kpi('aov_30d') }}
+    {{ kpi('new_customers_30d') }}
+    {{ kpi('mrr') }}
+    {{ kpi('active_subscriptions') }}
+    {{ kpi('churn_rate') }}
+    {{ kpi('issues_high', alert=m['issues_high'].value > 0) }}
+  </div>
+
+  <section class="grid two">
+    <div class="card">
+      <h2>Net sales, last 30 days</h2>
+      <p class="sub">Subscription vs one-time, by store-local day. Refunds are deducted, test and cancelled orders excluded.</p>
+      <canvas id="sales"></canvas>
+    </div>
+    <div class="card">
+      <h2>Monthly recurring revenue</h2>
+      <p class="sub">Active subscriptions at each month end, normalised to a monthly amount.</p>
+      <canvas id="mrr"></canvas>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Do Shopify, Recharge and Klaviyo agree?</h2>
+    <p class="sub">Each row is an automatic check. Anything above zero has a plain-English explanation and the affected records.</p>
+    <table>
+      <thead><tr><th>Check</th><th>Priority</th><th class="num">Found</th></tr></thead>
+      <tbody>
+      {% for c in checks %}
+        <tr>
+          <td>
+            <strong>{{ c.title }}</strong>
+            <div class="meaning">{{ c.meaning }}</div>
+            {% if c.examples %}
+              <details><summary>Show {{ c.examples | length }}{% if c.count > c.examples | length %} of {{ c.count }}{% endif %}</summary>
+                <ul>{% for e in c.examples %}<li>{{ e }}</li>{% endfor %}</ul>
+              </details>
+            {% endif %}
+          </td>
+          <td><span class="pill {{ c.severity }}">{{ c.severity }}</span></td>
+          <td class="num {{ 'count-zero' if c.count == 0 else '' }}">{{ '✓ 0' if c.count == 0 else c.count }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="grid half">
+    <div class="card">
+      <h2>Subscriber retention by signup month</h2>
+      <p class="sub">Share of each month's new subscribers still subscribed N months later.</p>
+      <table class="heat">
+        <thead><tr><th>Cohort</th><th class="num">Size</th>{% for n in range(1, 13) %}<th>{{ n }}</th>{% endfor %}</tr></thead>
+        <tbody>
+        {% for row in cohorts %}
+          <tr>
+            <td>{{ row.label }}</td><td class="num">{{ row.size }}</td>
+            {% for n in range(1, 13) %}
+              {% set v = row.cells.get(n) %}
+              {% if v is not none %}
+                <td style="background: rgba(15, 118, 110, {{ '%.2f' | format(v / 100 * 0.85) }}); color: {{ '#fff' if v > 55 else '#111827' }}">{{ '%.0f' | format(v) }}%</td>
+              {% else %}<td></td>{% endif %}
+            {% endfor %}
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Top products, last 30 days</h2>
+      <p class="sub">Revenue after discounts. Subscription share = units sold on subscription.</p>
+      <table>
+        <thead><tr><th>Product</th><th class="num">Units</th><th class="num">Revenue</th><th class="num">On subscription</th></tr></thead>
+        <tbody>
+        {% for p in products %}
+          <tr><td>{{ p.product }}<div class="meaning">{{ p.sku }}</div></td><td class="num">{{ p.units | count }}</td><td class="num">{{ p.revenue | money }}</td><td class="num">{{ p.subscription_share_pct | percent }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Revenue by system, last 14 days</h2>
+    <p class="sub">The same days as each tool reports them. Gaps are explained by the checks above.</p>
+    <table>
+      <thead><tr><th>Day</th><th class="num">Shopify orders</th><th class="num">Klaviyo orders</th><th class="num">Shopify revenue</th><th class="num">Klaviyo revenue</th><th class="num">Klaviyo gap</th><th class="num">Shopify subscriptions</th><th class="num">Recharge charges</th><th class="num">Recharge gap</th></tr></thead>
+      <tbody>
+      {% for r in by_system %}
+        <tr>
+          <td>{{ r.day.strftime('%a %b %d') }}</td>
+          <td class="num">{{ r.shopify_orders }}</td><td class="num">{{ r.klaviyo_orders }}</td>
+          <td class="num">{{ r.shopify_revenue | money(true) }}</td><td class="num">{{ r.klaviyo_revenue | money(true) }}</td>
+          <td class="num {{ 'gap-bad' if r.klaviyo_gap | abs > 0.01 else 'gap-ok' }}">{{ r.klaviyo_gap | money(true) }}</td>
+          <td class="num">{{ r.shopify_subscription_revenue | money(true) }}</td><td class="num">{{ r.recharge_revenue | money(true) }}</td>
+          <td class="num {{ 'gap-bad' if r.recharge_gap | abs > 0.01 else 'gap-ok' }}">{{ r.recharge_gap | money(true) }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <footer>
+    Generated {{ generated_at.strftime('%Y-%m-%d %H:%M UTC') }} by StorePulse. Metric definitions: docs/metrics.md · What to do about each check: docs/runbook.md
+  </footer>
+</main>
+
+<script>
+  const sales = {{ sales_chart | tojson }};
+  const mrr = {{ mrr_chart | tojson }};
+  const money = (v) => '$' + Math.round(v).toLocaleString('en-US');
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+  Chart.defaults.color = '#6b7280';
+
+  new Chart(document.getElementById('sales'), {
+    type: 'bar',
+    data: {
+      labels: sales.labels,
+      datasets: [
+        { label: 'Subscription', data: sales.subscription, backgroundColor: '#0f766e', borderRadius: 3, stack: 's' },
+        { label: 'One-time', data: sales.one_time, backgroundColor: '#5eead4', borderRadius: 3, stack: 's' },
+      ],
+    },
+    options: {
+      responsive: true, interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${money(c.parsed.y)}` } } },
+      scales: { x: { grid: { display: false }, stacked: true }, y: { stacked: true, ticks: { callback: money } } },
+    },
+  });
+
+  new Chart(document.getElementById('mrr'), {
+    type: 'line',
+    data: {
+      labels: mrr.labels,
+      datasets: [
+        { label: 'MRR', data: mrr.mrr, borderColor: '#0f766e', backgroundColor: 'rgba(15,118,110,.12)', fill: true, tension: .3, yAxisID: 'y' },
+        { label: 'Active subscriptions', data: mrr.active, borderColor: '#f59e0b', borderDash: [4, 4], tension: .3, pointRadius: 0, yAxisID: 'y1' },
+      ],
+    },
+    options: {
+      responsive: true, interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { position: 'bottom' } },
+      scales: {
+        x: { grid: { display: false } },
+        y: { ticks: { callback: money } },
+        y1: { position: 'right', grid: { display: false } },
+      },
+    },
+  });
+</script>
+</body>
+</html>
