@@ -1,0 +1,12 @@
+{
+  "name": "storepulse-js",
+  "private": true,
+  "description": "StorePulse webhook receiver (Node) and Google Apps Script digest. Zero runtime dependencies.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test webhooks/test/verify.test.js webhooks/test/server.test.js apps-script/test/digest.test.js",
+    "webhooks": "node webhooks/index.js"
+  }
+}
