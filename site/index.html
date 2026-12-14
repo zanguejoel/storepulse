@@ -1,0 +1,1091 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StorePulse · Dec 13, 2026</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --ink: #111827; --muted: #6b7280; --line: #e5e7eb;
+    --brand: #0f766e; --brand-soft: #ccfbf1; --accent: #f59e0b;
+    --high: #b91c1c; --high-bg: #fee2e2; --medium: #b45309; --medium-bg: #fef3c7;
+    --low: #1d4ed8; --low-bg: #dbeafe; --info: #4b5563; --info-bg: #f3f4f6; --good: #047857;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { background: #0b1f1d; color: #fff; padding: 28px 40px; }
+  header .wrap { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: -.01em; }
+  header p { margin: 4px 0 0; color: #99f6e4; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; background: rgba(255,255,255,.12); font-size: 12px; }
+  .wrap { max-width: 1320px; margin: 0 auto; }
+  main { padding: 28px 40px 60px; }
+  .grid { display: grid; gap: 16px; }
+  .kpis { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 1000px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  .two { grid-template-columns: 3fr 2fr; }
+  .half { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 1000px) { .two, .half { grid-template-columns: 1fr; } main, header { padding-left: 20px; padding-right: 20px; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  .card h2 { margin: 0 0 4px; font-size: 15px; }
+  .card .sub { margin: 0 0 16px; color: var(--muted); font-size: 12.5px; }
+  section { margin-top: 16px; }
+  .kpi .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .kpi .value { font-size: 26px; font-weight: 650; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .kpi .delta { font-size: 12.5px; margin-top: 2px; color: var(--muted); }
+  .up { color: var(--good); font-weight: 600; } .down { color: var(--high); font-weight: 600; }
+  .kpi.alert { border-color: #fca5a5; background: #fff7f7; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  td { padding: 9px 10px; border-bottom: 1px solid #f1f2f4; vertical-align: top; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; text-transform: capitalize; }
+  .pill.high { color: var(--high); background: var(--high-bg); } .pill.medium { color: var(--medium); background: var(--medium-bg); }
+  .pill.low { color: var(--low); background: var(--low-bg); } .pill.info { color: var(--info); background: var(--info-bg); }
+  .count-zero { color: var(--good); font-weight: 600; }
+  details { margin-top: 6px; } summary { cursor: pointer; color: var(--brand); font-size: 12.5px; }
+  details ul { margin: 6px 0 0; padding-left: 18px; color: #374151; font-size: 12.5px; }
+  .meaning { color: #4b5563; font-size: 12.5px; margin-top: 2px; max-width: 70ch; }
+  .heat td { text-align: center; font-size: 12px; padding: 7px 4px; font-variant-numeric: tabular-nums; }
+  .heat td:first-child { text-align: left; white-space: nowrap; }
+  .gap-bad { color: var(--high); font-weight: 600; } .gap-ok { color: var(--muted); }
+  footer { color: var(--muted); font-size: 12px; margin-top: 28px; }
+  canvas { max-height: 280px; }
+</style>
+</head>
+<body>
+<div style="font:14px/1.5 system-ui,sans-serif;background:#111827;color:#e5e7eb;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:center">
+  <strong>StorePulse live demo</strong>
+  <span>A fictional supplement store with a year of generated data and planted problems. No real customer data.</span>
+  <a href="/reports/" style="color:#93c5fd">CSV exports</a>
+  <a href="https://github.com/zanguejoel/storepulse" style="color:#93c5fd" target="_blank" rel="noreferrer">Source on GitHub</a>
+</div>
+
+<header>
+  <div class="wrap">
+    <div>
+      <h1>StorePulse</h1>
+      <p>Sales, subscriptions and data health · through Sunday, December 13, 2026 (America/Toronto)</p>
+    </div>
+    <span class="badge">Demo data: generated, not a real store</span>
+  </div>
+</header>
+
+<main class="wrap">
+  
+  
+
+  <div class="grid kpis">
+    
+    <div class="card kpi ">
+      <div class="label">Net sales (30 days)</div>
+      <div class="value">$17,518</div>
+      <div class="delta">
+        
+          <span class="down">▼ 2.9%</span> vs previous period
+        
+      </div>
+    </div>
+    
+    <div class="card kpi ">
+      <div class="label">Orders (30 days)</div>
+      <div class="value">347</div>
+      <div class="delta">
+        
+          <span class="up">▲ 4.2%</span> vs previous period
+        
+      </div>
+    </div>
+    
+    <div class="card kpi ">
+      <div class="label">Average order value</div>
+      <div class="value">$50</div>
+      <div class="delta">
+        
+          <span class="down">▼ 6.9%</span> vs previous period
+        
+      </div>
+    </div>
+    
+    <div class="card kpi ">
+      <div class="label">New customers (30 days)</div>
+      <div class="value">11</div>
+      <div class="delta">
+        
+          <span class="down">▼ 38.9%</span> vs previous period
+        
+      </div>
+    </div>
+    
+    <div class="card kpi ">
+      <div class="label">Monthly recurring revenue</div>
+      <div class="value">$8,931</div>
+      <div class="delta">
+        
+          <span class="up">▲ 3.8%</span> vs previous period
+        
+      </div>
+    </div>
+    
+    <div class="card kpi ">
+      <div class="label">Active subscriptions</div>
+      <div class="value">230</div>
+      <div class="delta">
+        
+          <span class="up">▲ 4.1%</span> vs previous period
+        
+      </div>
+    </div>
+    
+    <div class="card kpi ">
+      <div class="label">Churn (last full month)</div>
+      <div class="value">7.5%</div>
+      <div class="delta">
+        
+          previously 8.8%
+        
+      </div>
+    </div>
+    
+    <div class="card kpi alert">
+      <div class="label">High-priority data issues</div>
+      <div class="value">7</div>
+      <div class="delta">
+        &nbsp;
+      </div>
+    </div>
+  </div>
+
+  <section class="grid two">
+    <div class="card">
+      <h2>Net sales, last 30 days</h2>
+      <p class="sub">Subscription vs one-time, by store-local day. Refunds are deducted, test and cancelled orders excluded.</p>
+      <canvas id="sales"></canvas>
+    </div>
+    <div class="card">
+      <h2>Monthly recurring revenue</h2>
+      <p class="sub">Active subscriptions at each month end, normalised to a monthly amount.</p>
+      <canvas id="mrr"></canvas>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Do Shopify, Recharge and Klaviyo agree?</h2>
+    <p class="sub">Each row is an automatic check. Anything above zero has a plain-English explanation and the affected records.</p>
+    <table>
+      <thead><tr><th>Check</th><th>Priority</th><th class="num">Found</th></tr></thead>
+      <tbody>
+      
+        <tr>
+          <td>
+            <strong>Recharge charge with no Shopify order</strong>
+            <div class="meaning">The customer was charged in Recharge but no matching order exists in Shopify, so nothing gets shipped. Find the charge in Recharge and re-send it to Shopify (or create the order by hand).</div>
+            
+              <details><summary>Show 3</summary>
+                <ul><li>Recharge charge 91001054 (chloe.ali252@example.com) for $25.41 on Sep 09, 2026 has no Shopify order (expected order id 6100000001033)</li><li>Recharge charge 91001234 (aria.chen298@example.com) for $25.41 on Sep 27, 2026 has no Shopify order (expected order id 6100000001208)</li><li>Recharge charge 91000329 (nora.clark75@example.com) for $81.34 on Nov 13, 2026 has no Shopify order (expected order id 6100000000324)</li></ul>
+              </details>
+            
+          </td>
+          <td><span class="pill high">high</span></td>
+          <td class="num ">3</td>
+        </tr>
+      
+        <tr>
+          <td>
+            <strong>Recharge and Shopify disagree on the amount</strong>
+            <div class="meaning">A subscription charge and the Shopify order it created have different totals. Usually shipping or tax is set differently in Recharge and Shopify, or the order was edited afterwards. Subscription revenue won&#39;t tie out between the two until the settings match.</div>
+            
+              <details><summary>Show 4</summary>
+                <ul><li>Recharge charge 91001135 is $4.99 more than Shopify order #2354 ($60.91 vs $55.92)</li><li>Recharge charge 91000620 is $4.99 more than Shopify order #2791 ($45.66 vs $40.67)</li><li>Recharge charge 91000415 is $4.99 more than Shopify order #3099 ($60.91 vs $55.92)</li><li>Recharge charge 91000035 is $4.99 more than Shopify order #3405 ($60.91 vs $55.92)</li></ul>
+              </details>
+            
+          </td>
+          <td><span class="pill high">high</span></td>
+          <td class="num ">4</td>
+        </tr>
+      
+        <tr>
+          <td>
+            <strong>Subscription order Recharge doesn&#39;t know about</strong>
+            <div class="meaning">Shopify has an order tagged as a subscription, but no Recharge charge points to it. Either a charge failed to sync or someone tagged a regular order by hand. Recharge will report less subscription revenue than Shopify.</div>
+            
+              <details><summary>Show 2</summary>
+                <ul><li>Subscription order #2411 (ruby.coté13@example.com, $40.67, Aug 12, 2026) has no Recharge charge</li><li>Subscription order #3419 (kai.chen219@example.com, $55.92, Nov 19, 2026) has no Recharge charge</li></ul>
+              </details>
+            
+          </td>
+          <td><span class="pill medium">medium</span></td>
+          <td class="num ">2</td>
+        </tr>
+      
+        <tr>
+          <td>
+            <strong>Order never reached Klaviyo</strong>
+            <div class="meaning">Klaviyo has no &#39;Placed Order&#39; event for this order, so post-purchase emails didn&#39;t go out and Klaviyo under-reports revenue. Check the Shopify integration in Klaviyo is connected. Orders created by apps or imports are the usual one-off cause.</div>
+            
+              <details><summary>Show 8 of 12</summary>
+                <ul><li>Order #1274 (nora.coté486@example.com, $141.19, Feb 25, 2026) is missing from Klaviyo</li><li>Order #1277 (lucas.brown543@example.com, $25.68, Feb 26, 2026) is missing from Klaviyo</li><li>Order #1509 (ethan.tremblay67@example.com, $25.41, Apr 11, 2026) is missing from Klaviyo</li><li>Order #1658 (mia.clark152@example.com, $169.45, May 06, 2026) is missing from Klaviyo</li><li>Order #2043 (emma.patel21@example.com, $30.50, Jun 28, 2026) is missing from Klaviyo</li><li>Order #2209 (chloe.tremblay329@example.com, $79.07, Jul 18, 2026) is missing from Klaviyo</li><li>Order #2328 (eli.brown302@example.com, $79.07, Aug 01, 2026) is missing from Klaviyo</li><li>Order #2338 (leah.martin335@example.com, $56.47, Aug 03, 2026) is missing from Klaviyo</li></ul>
+              </details>
+            
+          </td>
+          <td><span class="pill medium">medium</span></td>
+          <td class="num ">12</td>
+        </tr>
+      
+        <tr>
+          <td>
+            <strong>Klaviyo order value differs from Shopify</strong>
+            <div class="meaning">Klaviyo recorded a different value than Shopify&#39;s order total, usually because tax or shipping was left out or a different currency was used. Flows still work, but don&#39;t use Klaviyo revenue for finance numbers.</div>
+            
+              <details><summary>Show 2</summary>
+                <ul><li>Order #2214: Klaviyo says $49.49, Shopify says $55.92</li><li>Order #2293: Klaviyo says $22.49, Shopify says $25.41</li></ul>
+              </details>
+            
+          </td>
+          <td><span class="pill low">low</span></td>
+          <td class="num ">2</td>
+        </tr>
+      
+        <tr>
+          <td>
+            <strong>Order tracked more than once in Klaviyo</strong>
+            <div class="meaning">The same order was sent to Klaviyo more than once, often because two integrations (or a custom script plus the official app) both track &#39;Placed Order&#39;. Revenue is double counted and customers may get duplicate emails.</div>
+            
+              <details><summary>Show 3</summary>
+                <ul><li>Order #1441 was tracked 2 times in Klaviyo</li><li>Order #2455 was tracked 2 times in Klaviyo</li><li>Order #3055 was tracked 2 times in Klaviyo</li></ul>
+              </details>
+            
+          </td>
+          <td><span class="pill low">low</span></td>
+          <td class="num ">3</td>
+        </tr>
+      
+        <tr>
+          <td>
+            <strong>Test orders in the data</strong>
+            <div class="meaning">Test orders are excluded from every StorePulse report. Listed so you know why StorePulse and some other dashboards may differ slightly.</div>
+            
+              <details><summary>Show 5</summary>
+                <ul><li>Test order #3499 (Nov 25, 2026) is excluded from reports</li><li>Test order #3515 (Nov 26, 2026) is excluded from reports</li><li>Test order #3557 (Nov 30, 2026) is excluded from reports</li><li>Test order #3565 (Dec 01, 2026) is excluded from reports</li><li>Test order #3645 (Dec 08, 2026) is excluded from reports</li></ul>
+              </details>
+            
+          </td>
+          <td><span class="pill info">info</span></td>
+          <td class="num ">5</td>
+        </tr>
+      
+      </tbody>
+    </table>
+  </section>
+
+  <section class="grid half">
+    <div class="card">
+      <h2>Subscriber retention by signup month</h2>
+      <p class="sub">Share of each month's new subscribers still subscribed N months later.</p>
+      <table class="heat">
+        <thead><tr><th>Cohort</th><th class="num">Size</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th></tr></thead>
+        <tbody>
+        
+          <tr>
+            <td>Jan 2026</td><td class="num">10</td>
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.85); color: #fff">100%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.77); color: #fff">90%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.59); color: #fff">70%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.59); color: #fff">70%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.59); color: #fff">70%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.59); color: #fff">70%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.59); color: #fff">70%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.51); color: #fff">60%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.42); color: #111827">50%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.34); color: #111827">40%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.26); color: #111827">30%</td>
+              
+            
+              
+              <td></td>
+            
+          </tr>
+        
+          <tr>
+            <td>Feb 2026</td><td class="num">19</td>
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.85); color: #fff">100%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.76); color: #fff">90%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.67); color: #fff">79%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.63); color: #fff">74%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.58); color: #fff">68%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.58); color: #fff">68%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.49); color: #fff">58%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.49); color: #fff">58%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.49); color: #fff">58%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.49); color: #fff">58%</td>
+              
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+          </tr>
+        
+          <tr>
+            <td>Mar 2026</td><td class="num">22</td>
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.85); color: #fff">100%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.81); color: #fff">96%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.73); color: #fff">86%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.66); color: #fff">77%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.66); color: #fff">77%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.58); color: #fff">68%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.50); color: #fff">59%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.42); color: #111827">50%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.39); color: #111827">46%</td>
+              
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+          </tr>
+        
+          <tr>
+            <td>Apr 2026</td><td class="num">25</td>
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.85); color: #fff">100%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.85); color: #fff">100%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.85); color: #fff">100%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.85); color: #fff">100%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.82); color: #fff">96%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.82); color: #fff">96%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.71); color: #fff">84%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.61); color: #fff">72%</td>
+              
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+          </tr>
+        
+          <tr>
+            <td>May 2026</td><td class="num">17</td>
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.80); color: #fff">94%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.80); color: #fff">94%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.80); color: #fff">94%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.70); color: #fff">82%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.70); color: #fff">82%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.70); color: #fff">82%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.60); color: #fff">71%</td>
+              
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+          </tr>
+        
+          <tr>
+            <td>Jun 2026</td><td class="num">23</td>
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.85); color: #fff">100%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.85); color: #fff">100%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.85); color: #fff">100%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.78); color: #fff">91%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.70); color: #fff">83%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.63); color: #fff">74%</td>
+              
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+          </tr>
+        
+          <tr>
+            <td>Jul 2026</td><td class="num">27</td>
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.85); color: #fff">100%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.79); color: #fff">93%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.72); color: #fff">85%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.63); color: #fff">74%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.54); color: #fff">63%</td>
+              
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+          </tr>
+        
+          <tr>
+            <td>Aug 2026</td><td class="num">24</td>
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.85); color: #fff">100%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.81); color: #fff">96%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.71); color: #fff">83%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.64); color: #fff">75%</td>
+              
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+          </tr>
+        
+          <tr>
+            <td>Sep 2026</td><td class="num">45</td>
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.83); color: #fff">98%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.79); color: #fff">93%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.77); color: #fff">91%</td>
+              
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+          </tr>
+        
+          <tr>
+            <td>Oct 2026</td><td class="num">34</td>
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.85); color: #fff">100%</td>
+              
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.85); color: #fff">100%</td>
+              
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+          </tr>
+        
+          <tr>
+            <td>Nov 2026</td><td class="num">37</td>
+            
+              
+              
+                <td style="background: rgba(15, 118, 110, 0.85); color: #fff">100%</td>
+              
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+              
+              <td></td>
+            
+          </tr>
+        
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Top products, last 30 days</h2>
+      <p class="sub">Revenue after discounts. Subscription share = units sold on subscription.</p>
+      <table>
+        <thead><tr><th>Product</th><th class="num">Units</th><th class="num">Revenue</th><th class="num">On subscription</th></tr></thead>
+        <tbody>
+        
+          <tr><td>Whey Isolate, Vanilla (2 lb)<div class="meaning">WHEY-VAN-2LB</div></td><td class="num">85</td><td class="num">$4,361</td><td class="num">52.9%</td></tr>
+        
+          <tr><td>Whey Isolate, Chocolate (2 lb)<div class="meaning">WHEY-CHOC-2LB</div></td><td class="num">83</td><td class="num">$4,198</td><td class="num">63.9%</td></tr>
+        
+          <tr><td>Pre-Workout, Berry Blast<div class="meaning">PRE-BERRY</div></td><td class="num">84</td><td class="num">$3,121</td><td class="num">61.9%</td></tr>
+        
+          <tr><td>Creatine Monohydrate (300 g)<div class="meaning">CREATINE-300</div></td><td class="num">84</td><td class="num">$2,365</td><td class="num">52.4%</td></tr>
+        
+          <tr><td>Electrolyte Hydration Mix (30 pack)<div class="meaning">HYDRATE-30</div></td><td class="num">73</td><td class="num">$1,714</td><td class="num">47.9%</td></tr>
+        
+          <tr><td>Resistance Band Set<div class="meaning">BANDS-5</div></td><td class="num">33</td><td class="num">$1,113</td><td class="num">0.0%</td></tr>
+        
+          <tr><td>Lifting Straps<div class="meaning">STRAPS</div></td><td class="num">31</td><td class="num">$590</td><td class="num">0.0%</td></tr>
+        
+          <tr><td>Shaker Bottle (28 oz)<div class="meaning">SHAKER-28</div></td><td class="num">32</td><td class="num">$468</td><td class="num">0.0%</td></tr>
+        
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Revenue by system, last 14 days</h2>
+    <p class="sub">The same days as each tool reports them. Gaps are explained by the checks above.</p>
+    <table>
+      <thead><tr><th>Day</th><th class="num">Shopify orders</th><th class="num">Klaviyo orders</th><th class="num">Shopify revenue</th><th class="num">Klaviyo revenue</th><th class="num">Klaviyo gap</th><th class="num">Shopify subscriptions</th><th class="num">Recharge charges</th><th class="num">Recharge gap</th></tr></thead>
+      <tbody>
+      
+        <tr>
+          <td>Mon Nov 30</td>
+          <td class="num">3</td><td class="num">3</td>
+          <td class="num">$327.60</td><td class="num">$327.60</td>
+          <td class="num gap-ok">$0.00</td>
+          <td class="num">$0.00</td><td class="num">$0.00</td>
+          <td class="num gap-ok">$0.00</td>
+        </tr>
+      
+        <tr>
+          <td>Tue Dec 01</td>
+          <td class="num">10</td><td class="num">10</td>
+          <td class="num">$540.82</td><td class="num">$540.82</td>
+          <td class="num gap-ok">$0.00</td>
+          <td class="num">$183.00</td><td class="num">$183.00</td>
+          <td class="num gap-ok">$0.00</td>
+        </tr>
+      
+        <tr>
+          <td>Wed Dec 02</td>
+          <td class="num">9</td><td class="num">9</td>
+          <td class="num">$669.34</td><td class="num">$669.34</td>
+          <td class="num gap-ok">$0.00</td>
+          <td class="num">$223.67</td><td class="num">$223.67</td>
+          <td class="num gap-ok">$0.00</td>
+        </tr>
+      
+        <tr>
+          <td>Thu Dec 03</td>
+          <td class="num">11</td><td class="num">11</td>
+          <td class="num">$501.81</td><td class="num">$501.81</td>
+          <td class="num gap-ok">$0.00</td>
+          <td class="num">$223.68</td><td class="num">$223.68</td>
+          <td class="num gap-ok">$0.00</td>
+        </tr>
+      
+        <tr>
+          <td>Fri Dec 04</td>
+          <td class="num">12</td><td class="num">12</td>
+          <td class="num">$669.26</td><td class="num">$669.26</td>
+          <td class="num gap-ok">$0.00</td>
+          <td class="num">$360.95</td><td class="num">$360.95</td>
+          <td class="num gap-ok">$0.00</td>
+        </tr>
+      
+        <tr>
+          <td>Sat Dec 05</td>
+          <td class="num">12</td><td class="num">12</td>
+          <td class="num">$818.43</td><td class="num">$818.43</td>
+          <td class="num gap-ok">$0.00</td>
+          <td class="num">$335.51</td><td class="num">$335.51</td>
+          <td class="num gap-ok">$0.00</td>
+        </tr>
+      
+        <tr>
+          <td>Sun Dec 06</td>
+          <td class="num">11</td><td class="num">11</td>
+          <td class="num">$747.58</td><td class="num">$747.58</td>
+          <td class="num gap-ok">$0.00</td>
+          <td class="num">$589.72</td><td class="num">$589.72</td>
+          <td class="num gap-ok">$0.00</td>
+        </tr>
+      
+        <tr>
+          <td>Mon Dec 07</td>
+          <td class="num">14</td><td class="num">14</td>
+          <td class="num">$833.68</td><td class="num">$833.68</td>
+          <td class="num gap-ok">$0.00</td>
+          <td class="num">$264.35</td><td class="num">$264.35</td>
+          <td class="num gap-ok">$0.00</td>
+        </tr>
+      
+        <tr>
+          <td>Tue Dec 08</td>
+          <td class="num">12</td><td class="num">12</td>
+          <td class="num">$950.56</td><td class="num">$950.56</td>
+          <td class="num gap-ok">$0.00</td>
+          <td class="num">$254.18</td><td class="num">$254.18</td>
+          <td class="num gap-ok">$0.00</td>
+        </tr>
+      
+        <tr>
+          <td>Wed Dec 09</td>
+          <td class="num">9</td><td class="num">9</td>
+          <td class="num">$578.93</td><td class="num">$578.93</td>
+          <td class="num gap-ok">$0.00</td>
+          <td class="num">$177.93</td><td class="num">$177.93</td>
+          <td class="num gap-ok">$0.00</td>
+        </tr>
+      
+        <tr>
+          <td>Thu Dec 10</td>
+          <td class="num">16</td><td class="num">15</td>
+          <td class="num">$811.07</td><td class="num">$770.40</td>
+          <td class="num gap-bad">$-40.67</td>
+          <td class="num">$467.68</td><td class="num">$467.68</td>
+          <td class="num gap-ok">$0.00</td>
+        </tr>
+      
+        <tr>
+          <td>Fri Dec 11</td>
+          <td class="num">11</td><td class="num">11</td>
+          <td class="num">$749.84</td><td class="num">$749.84</td>
+          <td class="num gap-ok">$0.00</td>
+          <td class="num">$330.43</td><td class="num">$330.43</td>
+          <td class="num gap-ok">$0.00</td>
+        </tr>
+      
+        <tr>
+          <td>Sat Dec 12</td>
+          <td class="num">14</td><td class="num">14</td>
+          <td class="num">$842.48</td><td class="num">$842.48</td>
+          <td class="num gap-ok">$0.00</td>
+          <td class="num">$569.38</td><td class="num">$569.38</td>
+          <td class="num gap-ok">$0.00</td>
+        </tr>
+      
+        <tr>
+          <td>Sun Dec 13</td>
+          <td class="num">8</td><td class="num">8</td>
+          <td class="num">$504.96</td><td class="num">$504.96</td>
+          <td class="num gap-ok">$0.00</td>
+          <td class="num">$233.85</td><td class="num">$233.85</td>
+          <td class="num gap-ok">$0.00</td>
+        </tr>
+      
+      </tbody>
+    </table>
+  </section>
+
+  <footer>
+    Generated 2026-12-14 12:32 UTC by StorePulse. Metric definitions: docs/metrics.md · What to do about each check: docs/runbook.md
+  </footer>
+</main>
+
+<script>
+  const sales = {"labels": ["Nov 14", "Nov 15", "Nov 16", "Nov 17", "Nov 18", "Nov 19", "Nov 20", "Nov 21", "Nov 22", "Nov 23", "Nov 24", "Nov 25", "Nov 26", "Nov 27", "Nov 28", "Nov 29", "Nov 30", "Dec 01", "Dec 02", "Dec 03", "Dec 04", "Dec 05", "Dec 06", "Dec 07", "Dec 08", "Dec 09", "Dec 10", "Dec 11", "Dec 12", "Dec 13"], "one_time": [134.96, 129.95, 346.66, 199.92, 399.9, 284.68, 560.98, 311.89, 246.67, 461.38, 222.8, 291.4, 251.69, 419.9, 392.18, 169.94, 289.91, 286.68, 384.4, 186.18, 212.9, 288.76, 129.71, 443.87, 543.73, 304.91, 246.97, 236.88, 231.69, 209.94], "subscription": [350.9, 184.45, 274.43, 287.92, 368.92, 175.45, 305.92, 152.96, 377.89, 310.4, 620.85, 175.46, 521.87, 170.93, 611.8, 76.48, 0.0, 161.95, 197.95, 197.95, 319.43, 296.93, 521.87, 233.94, 224.95, 157.46, 413.89, 292.43, 503.88, 206.95]};
+  const mrr = {"active": [13, 31, 49, 71, 84, 104, 131, 145, 181, 199, 221, 230], "labels": ["Jan 26", "Feb 26", "Mar 26", "Apr 26", "May 26", "Jun 26", "Jul 26", "Aug 26", "Sep 26", "Oct 26", "Nov 26", "Dec 26"], "mrr": [533.12, 1276.93, 2258.8, 2899.49, 3453.22, 4203.39, 5246.75, 5659.15, 7231.52, 7989.56, 8606.98, 8930.9]};
+  const money = (v) => '$' + Math.round(v).toLocaleString('en-US');
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+  Chart.defaults.color = '#6b7280';
+
+  new Chart(document.getElementById('sales'), {
+    type: 'bar',
+    data: {
+      labels: sales.labels,
+      datasets: [
+        { label: 'Subscription', data: sales.subscription, backgroundColor: '#0f766e', borderRadius: 3, stack: 's' },
+        { label: 'One-time', data: sales.one_time, backgroundColor: '#5eead4', borderRadius: 3, stack: 's' },
+      ],
+    },
+    options: {
+      responsive: true, interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${money(c.parsed.y)}` } } },
+      scales: { x: { grid: { display: false }, stacked: true }, y: { stacked: true, ticks: { callback: money } } },
+    },
+  });
+
+  new Chart(document.getElementById('mrr'), {
+    type: 'line',
+    data: {
+      labels: mrr.labels,
+      datasets: [
+        { label: 'MRR', data: mrr.mrr, borderColor: '#0f766e', backgroundColor: 'rgba(15,118,110,.12)', fill: true, tension: .3, yAxisID: 'y' },
+        { label: 'Active subscriptions', data: mrr.active, borderColor: '#f59e0b', borderDash: [4, 4], tension: .3, pointRadius: 0, yAxisID: 'y1' },
+      ],
+    },
+    options: {
+      responsive: true, interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { position: 'bottom' } },
+      scales: {
+        x: { grid: { display: false } },
+        y: { ticks: { callback: money } },
+        y1: { position: 'right', grid: { display: false } },
+      },
+    },
+  });
+</script>
+</body>
+</html>

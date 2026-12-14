@@ -1,0 +1,13 @@
+metric,label,value,previous,change_pct,format
+as_of,Data through,2026-12-13,,,text
+net_sales_30d,Net sales (30 days),17517.64,18047.91,-2.9,money
+orders_30d,Orders (30 days),347,333,4.2,count
+aov_30d,Average order value,50.48,54.2,-6.9,money
+new_customers_30d,New customers (30 days),11,18,-38.9,count
+subscription_share_30d,Share of sales from subscriptions,49.6,47.0,,percent
+refunds_30d,Refunds (30 days),412.35,198.25,108.0,money
+mrr,Monthly recurring revenue,8930.9,8606.98,3.8,money
+active_subscriptions,Active subscriptions,230,221,4.1,count
+churn_rate,Churn (last full month),7.54,8.84,,percent
+issues_high,High-priority data issues,7,,,count
+issues_medium,Medium-priority data issues,14,,,count

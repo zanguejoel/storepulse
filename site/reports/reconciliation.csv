@@ -1,0 +1,32 @@
+check,severity,reference,summary,shopify_amount,other_amount
+charge_without_order,high,91001054,"Recharge charge 91001054 (chloe.ali252@example.com) for $25.41 on Sep 09, 2026 has no Shopify order (expected order id 6100000001033)",,25.41
+charge_without_order,high,91001234,"Recharge charge 91001234 (aria.chen298@example.com) for $25.41 on Sep 27, 2026 has no Shopify order (expected order id 6100000001208)",,25.41
+charge_without_order,high,91000329,"Recharge charge 91000329 (nora.clark75@example.com) for $81.34 on Nov 13, 2026 has no Shopify order (expected order id 6100000000324)",,81.34
+charge_amount_mismatch,high,91001135,Recharge charge 91001135 is $4.99 more than Shopify order #2354 ($60.91 vs $55.92),55.92,60.91
+charge_amount_mismatch,high,91000620,Recharge charge 91000620 is $4.99 more than Shopify order #2791 ($45.66 vs $40.67),40.67,45.66
+charge_amount_mismatch,high,91000415,Recharge charge 91000415 is $4.99 more than Shopify order #3099 ($60.91 vs $55.92),55.92,60.91
+charge_amount_mismatch,high,91000035,Recharge charge 91000035 is $4.99 more than Shopify order #3405 ($60.91 vs $55.92),55.92,60.91
+subscription_order_without_charge,medium,#2411,"Subscription order #2411 (ruby.coté13@example.com, $40.67, Aug 12, 2026) has no Recharge charge",40.67,
+subscription_order_without_charge,medium,#3419,"Subscription order #3419 (kai.chen219@example.com, $55.92, Nov 19, 2026) has no Recharge charge",55.92,
+order_missing_in_klaviyo,medium,#1274,"Order #1274 (nora.coté486@example.com, $141.19, Feb 25, 2026) is missing from Klaviyo",141.19,
+order_missing_in_klaviyo,medium,#1277,"Order #1277 (lucas.brown543@example.com, $25.68, Feb 26, 2026) is missing from Klaviyo",25.68,
+order_missing_in_klaviyo,medium,#1509,"Order #1509 (ethan.tremblay67@example.com, $25.41, Apr 11, 2026) is missing from Klaviyo",25.41,
+order_missing_in_klaviyo,medium,#1658,"Order #1658 (mia.clark152@example.com, $169.45, May 06, 2026) is missing from Klaviyo",169.45,
+order_missing_in_klaviyo,medium,#2043,"Order #2043 (emma.patel21@example.com, $30.50, Jun 28, 2026) is missing from Klaviyo",30.5,
+order_missing_in_klaviyo,medium,#2209,"Order #2209 (chloe.tremblay329@example.com, $79.07, Jul 18, 2026) is missing from Klaviyo",79.07,
+order_missing_in_klaviyo,medium,#2328,"Order #2328 (eli.brown302@example.com, $79.07, Aug 01, 2026) is missing from Klaviyo",79.07,
+order_missing_in_klaviyo,medium,#2338,"Order #2338 (leah.martin335@example.com, $56.47, Aug 03, 2026) is missing from Klaviyo",56.47,
+order_missing_in_klaviyo,medium,#2859,"Order #2859 (owen.tremblay87@example.com, $118.60, Sep 28, 2026) is missing from Klaviyo",118.6,
+order_missing_in_klaviyo,medium,#3062,"Order #3062 (noah.martin126@example.com, $55.92, Oct 18, 2026) is missing from Klaviyo",55.92,
+order_missing_in_klaviyo,medium,#3473,"Order #3473 (jack.brown594@example.com, $96.03, Nov 23, 2026) is missing from Klaviyo",96.03,
+order_missing_in_klaviyo,medium,#3674,"Order #3674 (ethan.lee146@example.com, $40.67, Dec 10, 2026) is missing from Klaviyo",40.67,
+klaviyo_value_mismatch,low,#2214,"Order #2214: Klaviyo says $49.49, Shopify says $55.92",55.92,49.49
+klaviyo_value_mismatch,low,#2293,"Order #2293: Klaviyo says $22.49, Shopify says $25.41",25.41,22.49
+duplicate_klaviyo_event,low,#1441,Order #1441 was tracked 2 times in Klaviyo,55.92,111.84
+duplicate_klaviyo_event,low,#2455,Order #2455 was tracked 2 times in Klaviyo,152.5,305.0
+duplicate_klaviyo_event,low,#3055,Order #3055 was tracked 2 times in Klaviyo,90.37,180.74
+test_orders_present,info,#3499,"Test order #3499 (Nov 25, 2026) is excluded from reports",28.23,
+test_orders_present,info,#3515,"Test order #3515 (Nov 26, 2026) is excluded from reports",28.23,
+test_orders_present,info,#3557,"Test order #3557 (Nov 30, 2026) is excluded from reports",28.23,
+test_orders_present,info,#3565,"Test order #3565 (Dec 01, 2026) is excluded from reports",28.23,
+test_orders_present,info,#3645,"Test order #3645 (Dec 08, 2026) is excluded from reports",28.23,
