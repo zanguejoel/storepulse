@@ -21,3 +21,4 @@ apps-script/.clasp.json
 # Node / OS
 node_modules/
 .DS_Store
+.vercel
